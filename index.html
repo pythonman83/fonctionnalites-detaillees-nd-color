@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Documentation complète de l'application de gestion ND COLOR">
+  <meta name="author" content="Jean-Claude Lugo">
+  <title>Documentation ND COLOR - Application de gestion de salon</title>
+  
+  <!-- Bootstrap 5.3.0 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+  <link rel="shortcut icon" href="images/favicon2.png" type="image/x-icon">
+  
+  <style>
+    /* ===============================================
+       VARIABLES CSS PERSONNALISÉES
+       =============================================== */
+    :root {
+      /* Palette de couleurs principale */
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      --dark-bg: #1a1a2e;
+      --light-text: #f8f9fa;
+      --accent-color: #667eea;
+      --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      --card-hover-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+      --transition-speed: 0.3s;
+    }
+
+    /* ===============================================
+       STYLES DE BASE
+       =============================================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #1e3c72 100%);
+      color: var(--light-text);
+      overflow-x: hidden;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    /* Effet de particules en arrière-plan */
+    #particles-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: radial-gradient(ellipse at bottom, #1e3c72 0%, #0a1628 100%);
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      animation: float linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* ===============================================
+       NAVBAR PERSONNALISÉE
+       =============================================== */
+    .navbar-custom {
+      background: rgba(26, 26, 46, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      transition: all var(--transition-speed);
+    }
+
+    .navbar-custom.scrolled {
+      background: rgba(26, 26, 46, 1);
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.5rem;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-link {
+      color: var(--light-text) !important;
+      font-weight: 500;
+      position: relative;
+      transition: all var(--transition-speed);
+      padding: 0.5rem 1rem !important;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: var(--primary-gradient);
+      transition: all var(--transition-speed);
+      transform: translateX(-50%);
+    }
+
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 80%;
+    }
+
+    /* ===============================================
+       HERO SECTION
+       =============================================== */
+    .hero-section {
+      padding: 100px 0 60px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-title {
+      font-size: 3.5rem;
+      font-weight: 800;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.5rem;
+      animation: fadeInDown 1s ease-out;
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      color: rgba(248, 249, 250, 0.9);
+      margin-bottom: 2rem;
+      animation: fadeInUp 1s ease-out 0.2s both;
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ===============================================
+       CARTES PERSONNALISÉES
+       =============================================== */
+    .feature-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 2rem;
+      height: 100%;
+      transition: all var(--transition-speed);
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--primary-gradient);
+      opacity: 0;
+      transition: opacity var(--transition-speed);
+      z-index: -1;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: var(--card-hover-shadow);
+      border-color: rgba(102, 126, 234, 0.5);
+    }
+
+    .feature-card:hover::before {
+      opacity: 0.1;
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+      display: inline-block;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.1);
+      }
+    }
+
+    .feature-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--light-text);
+    }
+
+    .feature-description {
+      color: rgba(248, 249, 250, 0.8);
+      line-height: 1.6;
+    }
+
+    /* ===============================================
+       SECTIONS
+       =============================================== */
+    .section {
+      padding: 60px 0;
+      position: relative;
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 3rem;
+      position: relative;
+      display: inline-block;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 4px;
+      background: var(--primary-gradient);
+      border-radius: 2px;
+    }
+
+    .section p {
+      color: rgba(248, 249, 250, 0.9);
+      font-size: 1.1rem;
+      line-height: 1.8;
+    }
+
+    .section span.accent {
+      color: var(--accent-color);
+      font-weight: 600;
+    }
+
+    span.highlight {
+      background: rgba(102, 126, 234, 0.2);
+      padding: 0.2rem 0.4rem;
+      border-radius: 5px;
+    }
+
+    span.code {
+      font-family: 'Courier New', Courier, monospace;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 0.2rem 0.4rem;
+      border-radius: 5px;
+      color: #ffdd57;
+    }
+
+    span {
+      font-size: 1.3rem;
+    }
+
+    /* ===============================================
+       ACCORDÉON PERSONNALISÉ
+       =============================================== */
+    .accordion-custom .accordion-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 1rem;
+      border-radius: 15px;
+      overflow: hidden;
+      transition: all var(--transition-speed);
+    }
+
+    .accordion-custom .accordion-item:hover {
+      border-color: rgba(102, 126, 234, 0.5);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    .accordion-custom .accordion-button {
+      background: rgba(102, 126, 234, 0.1);
+      color: var(--light-text);
+      font-weight: 600;
+      font-size: 1.2rem;
+      border: none;
+      padding: 1.5rem;
+      transition: all var(--transition-speed);
+    }
+
+    .accordion-custom .accordion-button:not(.collapsed) {
+      background: var(--primary-gradient);
+      color: white;
+      box-shadow: none;
+    }
+
+    .accordion-custom .accordion-button:focus {
+      box-shadow: none;
+      border-color: rgba(102, 126, 234, 0.5);
+    }
+
+    .accordion-custom .accordion-body {
+      background: rgba(255, 255, 255, 0.03);
+      color: rgba(248, 249, 250, 0.9);
+      padding: 2rem;
+      line-height: 1.8;
+    }
+
+    /* ===============================================
+       BADGES ET TECHNOLOGIES
+       =============================================== */
+    .tech-badge {
+      display: inline-block;
+      padding: 0.8rem 1.5rem;
+      margin: 0.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(102, 126, 234, 0.5);
+      border-radius: 50px;
+      font-weight: 600;
+      transition: all var(--transition-speed);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tech-badge::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(102, 126, 234, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .tech-badge:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .tech-badge:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+      border-color: rgba(102, 126, 234, 1);
+    }
+
+    .tech-icon {
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ===============================================
+       TIMELINE (FLUX DE FONCTIONNEMENT)
+       =============================================== */
+    .timeline {
+      position: relative;
+      padding: 2rem 0;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--primary-gradient);
+      transform: translateX(-50%);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 3rem;
+      width: 100%;
+    }
+
+    .timeline-content {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 2rem;
+      position: relative;
+      width: 45%;
+      box-shadow: var(--card-shadow);
+      transition: all var(--transition-speed);
+    }
+
+    .timeline-content:hover {
+      transform: scale(1.05);
+      box-shadow: var(--card-hover-shadow);
+    }
+
+    .timeline-item:nth-child(odd) .timeline-content {
+      margin-left: 55%;
+    }
+
+    .timeline-item:nth-child(even) .timeline-content {
+      margin-left: 0;
+    }
+
+    .timeline-icon {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 60px;
+      background: var(--primary-gradient);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      z-index: 2;
+    }
+
+    .step-number {
+      background: var(--primary-gradient);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      margin-right: 1rem;
+    }
+
+    /* ===============================================
+       LISTE DE FONCTIONNALITÉS
+       =============================================== */
+    .feature-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .feature-list li {
+      padding: 1rem;
+      margin-bottom: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 4px solid transparent;
+      border-radius: 10px;
+      transition: all var(--transition-speed);
+      display: flex;
+      align-items: center;
+    }
+
+    .feature-list li:hover {
+      background: rgba(102, 126, 234, 0.1);
+      border-left-color: var(--accent-color);
+      transform: translateX(10px);
+    }
+
+    .feature-list li i {
+      font-size: 1.5rem;
+      margin-right: 1rem;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ===============================================
+       BOUTONS PERSONNALISÉS
+       =============================================== */
+    .btn-custom {
+      padding: 1rem 2.5rem;
+      font-weight: 600;
+      border-radius: 50px;
+      border: none;
+      background: var(--primary-gradient);
+      color: white;
+      transition: all var(--transition-speed);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-custom::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn-custom:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn-custom:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5);
+    }
+
+    /* ===============================================
+       FOOTER
+       =============================================== */
+    footer {
+      background: rgba(26, 26, 46, 0.95);
+      border-top: 2px solid rgba(102, 126, 234, 0.3);
+      padding: 3rem 0 1rem;
+      margin-top: 4rem;
+    }
+
+    .footer-logo {
+      font-size: 2rem;
+      font-weight: 700;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+    }
+
+    .social-links a {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      background: rgba(102, 126, 234, 0.2);
+      border-radius: 50%;
+      text-align: center;
+      line-height: 40px;
+      margin: 0 0.5rem;
+      transition: all var(--transition-speed);
+      color: var(--light-text);
+    }
+
+    .social-links a:hover {
+      background: var(--primary-gradient);
+      transform: translateY(-5px);
+    }
+
+    /* ===============================================
+       RESPONSIVE
+       =============================================== */
+    @media (max-width: 992px) {
+      .hero-title {
+        font-size: 2.5rem;
+      }
+
+      .timeline::before {
+        left: 30px;
+      }
+
+      .timeline-content {
+        width: calc(100% - 100px);
+        margin-left: 100px !important;
+      }
+
+      .timeline-icon {
+        left: 30px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2rem;
+      }
+
+      .hero-subtitle {
+        font-size: 1rem;
+      }
+
+      .section-title {
+        font-size: 2rem;
+      }
+
+      .timeline-content {
+        width: calc(100% - 80px);
+        margin-left: 80px !important;
+      }
+    }
+
+    /* ===============================================
+       ANIMATIONS SUPPLÉMENTAIRES
+       =============================================== */
+    .fade-in {
+      animation: fadeIn 1s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .slide-in-left {
+      animation: slideInLeft 0.8s ease-out;
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-100px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .slide-in-right {
+      animation: slideInRight 0.8s ease-out;
+      }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(100px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Compteur animé */
+    .counter {
+      font-size: 3rem;
+      font-weight: 700;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Badge "Nouveau" */
+    .badge-new {
+      background: var(--warning-gradient);
+      color: white;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    /* ========================================================
+       🚀 BOUTON RETOUR HAUT DE PAGE ÉPOUSTOUFLANT - TOUJOURS VISIBLE
+       ======================================================== */
+
+    /* Container principal du bouton */
+    #scrollTop {
+      /* Positionnement */
+      position: fixed;
+      bottom: 40px;
+      right: 40px;
+      z-index: 999999; /* Z-index très élevé pour être toujours au-dessus */
+      
+      /* Dimensions */
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 2px solid rgba(102, 126, 234, 0.5);
+      
+      /* Apparence glassmorphisme adapté au thème */
+      background: 
+        linear-gradient(135deg, 
+          rgba(102, 126, 234, 0.6), 
+          rgba(118, 75, 162, 0.5)
+        );
+      backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: 
+        0 10px 40px rgba(102, 126, 234, 0.4),
+        0 0 0 0 rgba(102, 126, 234, 0.7),
+        inset 0 2px 20px rgba(255, 255, 255, 0.15);
+      
+      /* Style */
+      cursor: pointer;
+      outline: none;
+      overflow: visible;
+      
+      /* TOUJOURS VISIBLE - État initial forcé */
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: translateY(0) scale(1) rotate(0deg) !important;
+      transition: 
+        background 0.3s ease,
+        box-shadow 0.3s ease,
+        transform 0.3s ease;
+      
+      /* Animation de base */
+      animation: floatPulse 3s ease-in-out infinite;
+    }
+
+    /* Hover spectaculaire */
+    #scrollTop:hover {
+      background: 
+        linear-gradient(135deg, 
+          rgba(79, 172, 254, 0.8), 
+          rgba(0, 242, 254, 0.7)
+        );
+      transform: translateY(-10px) scale(1.15) !important;
+      box-shadow: 
+        0 20px 60px rgba(79, 172, 254, 0.6),
+        0 0 80px rgba(0, 242, 254, 0.5),
+        inset 0 2px 30px rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* État actif */
+    #scrollTop:active {
+      transform: translateY(-6px) scale(1.08) !important;
+      transition-duration: 0.1s;
+    }
+
+    /* Focus accessibilité */
+    #scrollTop:focus-visible {
+      box-shadow: 
+        0 0 0 4px rgba(102, 126, 234, 0.5),
+        0 20px 60px rgba(102, 126, 234, 0.6);
+    }
+
+    /* ===== CERCLES D'EFFET DE VAGUE ===== */
+    .scroll-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid rgba(79, 172, 254, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.6s ease-out;
+    }
+
+    #scrollTop:hover .scroll-ring {
+      animation: ringPulse 1.5s ease-out infinite;
+    }
+
+    .scroll-ring-1 { animation-delay: 0s; }
+    .scroll-ring-2 { animation-delay: 0.3s; }
+    .scroll-ring-3 { animation-delay: 0.6s; }
+
+    @keyframes ringPulse {
+      0% {
+        transform: scale(1);
+        opacity: 0.8;
+      }
+      100% {
+        transform: scale(1.8);
+        opacity: 0;
+      }
+    }
+
+    /* ===== ICÔNE FLÈCHE SVG ===== */
+    .scroll-icon-wrapper {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .scroll-arrow {
+      width: 32px;
+      height: 32px;
+      color: #ffffff;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3));
+      transition: transform 0.3s ease;
+    }
+
+    #scrollTop:hover .scroll-arrow {
+      transform: translateY(-3px);
+      animation: arrowBounce 0.6s ease-in-out infinite;
+    }
+
+    @keyframes arrowBounce {
+      0%, 100% { transform: translateY(-3px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Traits de vitesse animés */
+    .speed-line {
+      animation: speedDash 1s ease-in-out infinite;
+    }
+
+    .speed-line-1 { animation-delay: 0s; }
+    .speed-line-2 { animation-delay: 0.15s; }
+
+    @keyframes speedDash {
+      0%, 100% {
+        opacity: 0;
+        transform: translateY(0);
+      }
+      50% {
+        opacity: 0.6;
+        transform: translateY(-4px);
+      }
+    }
+
+    /* ===== PARTICULES SCINTILLANTES ===== */
+    .sparkle {
+      position: absolute;
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
+    }
+
+    #scrollTop:hover .sparkle {
+      animation: sparkleFloat 2s ease-in-out infinite;
+    }
+
+    .sparkle-1 {
+      top: -8px;
+      right: 8px;
+      animation-delay: 0s;
+    }
+
+    .sparkle-2 {
+      top: 8px;
+      left: -8px;
+      animation-delay: 0.5s;
+    }
+
+    .sparkle-3 {
+      bottom: -8px;
+      right: -8px;
+      animation-delay: 1s;
+    }
+
+    @keyframes sparkleFloat {
+      0%, 100% {
+        opacity: 0;
+        transform: translateY(0) scale(0.5);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(-10px) scale(1);
+      }
+    }
+
+    /* ===== TOOLTIP AU HOVER ===== */
+    .scroll-tooltip {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(26, 26, 46, 0.95);
+      color: #4facfe;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      border: 1px solid rgba(79, 172, 254, 0.3);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      margin-bottom: 8px;
+    }
+
+    .scroll-tooltip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: rgba(26, 26, 46, 0.95);
+    }
+
+    #scrollTop:hover .scroll-tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-15px);
+    }
+
+    /* ===== ANIMATION DE FLOTTEMENT ===== */
+    @keyframes floatPulse {
+      0%, 100% {
+        box-shadow: 
+          0 10px 40px rgba(102, 126, 234, 0.4),
+          0 0 0 0 rgba(102, 126, 234, 0.7),
+          inset 0 2px 20px rgba(255, 255, 255, 0.15);
+      }
+      50% {
+        box-shadow: 
+          0 15px 50px rgba(102, 126, 234, 0.6),
+          0 0 0 0 rgba(102, 126, 234, 0.7),
+          inset 0 2px 20px rgba(255, 255, 255, 0.15);
+      }
+    }
+
+    /* ===== LUEUR ROTATIVE AUTOUR DU BOUTON ===== */
+    #scrollTop::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      background: 
+        conic-gradient(from 0deg,
+          transparent 0deg,
+          rgba(79, 172, 254, 0.4) 90deg,
+          transparent 180deg,
+          rgba(102, 126, 234, 0.4) 270deg,
+          transparent 360deg
+        );
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+      animation: rotateGlow 3s linear infinite;
+    }
+
+    #scrollTop:hover::before {
+      opacity: 1;
+    }
+
+    @keyframes rotateGlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== EFFET DE BRILLANCE ===== */
+    #scrollTop::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: linear-gradient(
+        135deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.6) 50%,
+        transparent 70%
+      );
+      opacity: 0;
+      animation: shimmer 3s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes shimmer {
+      0%, 100% {
+        transform: translateX(-100%) rotate(0deg);
+        opacity: 0;
+      }
+      50% {
+        opacity: 0.5;
+      }
+      100% {
+        transform: translateX(100%) rotate(180deg);
+        opacity: 0;
+      }
+    }
+
+    /* ===== RESPONSIVE MOBILE ===== */
+    @media (max-width: 768px) {
+      #scrollTop {
+        width: 60px;
+        height: 60px;
+        bottom: 25px;
+        right: 25px;
+      }
+      
+      .scroll-arrow {
+        width: 28px;
+        height: 28px;
+      }
+      
+      .scroll-tooltip {
+        display: none; /* Masquer tooltip sur mobile */
+      }
+      
+      .sparkle {
+        font-size: 10px;
+      }
+    }
+
+    /* Mode haute performance (réduction animations si préféré) */
+    @media (prefers-reduced-motion: reduce) {
+      #scrollTop::before,
+      #scrollTop::after {
+        animation: none !important;
+      }
+      
+      .scroll-arrow,
+      .sparkle,
+      .speed-line {
+        animation: none !important;
+      }
+    }
+
+
+  </style>
+</head>
+<body>
+
+  <!-- Arrière-plan avec particules animées -->
+  <div id="particles-bg"></div>
+
+  <!-- ===============================================
+       NAVBAR DE NAVIGATION
+       =============================================== -->
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-custom fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="#">
+        <i class="bi bi-scissors"></i> ND COLOR Documentation
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link active" href="#accueil">Accueil</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#fonctionnalites">Fonctionnalités</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#fonctionnement">Fonctionnement</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#technologies">Technologies</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#details">Détails</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===============================================
+       HERO SECTION
+       =============================================== -->
+  <section id="accueil" class="hero-section">
+    <div class="container">
+      <h1 class="hero-title">
+        <i class="bi bi-scissors"></i> Application ND COLOR
+      </h1>
+      <p class="hero-subtitle">
+        Système de gestion complet pour salon de coiffure avec programme de fidélité intégré
+      </p>
+      <div class="mt-4">
+        <a href="#fonctionnalites" class="btn btn-custom me-3">
+          <i class="bi bi-rocket-takeoff"></i> Découvrir les fonctionnalités
+        </a>
+        <a href="#technologies" class="btn btn-custom">
+          <i class="bi bi-code-slash"></i> Technologies utilisées
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===============================================
+       SECTION 1 : CE QUE PERMET DE FAIRE L'APPLICATION
+       =============================================== -->
+  <section id="fonctionnalites" class="section">
+    <div class="container">
+      <h2 class="section-title">
+        <i class="bi bi-star-fill"></i> Ce que permet de faire l'application
+      </h2>
+
+      <!-- Statistiques rapides -->
+      <div class="row text-center mb-5">
+        <div class="col-md-3 mb-4">
+          <div class="counter" data-target="100">0</div>
+          <p>Clients illimités</p>
+        </div>
+        <div class="col-md-3 mb-4">
+          <div class="counter" data-target="10">0</div>
+          <p>Visites pour avoir droit à une réduction</p>
+        </div>
+        <div class="col-md-3 mb-4">
+          <div class="counter" data-target="24">0</div>
+          <p>Disponible 24h/24</p>
+        </div>
+        <div class="col-md-3 mb-4">
+          <div class="counter" data-target="100">0</div>
+          <p>% Gratuit</p>
+        </div>
+      </div>
+
+      <!-- Cartes de fonctionnalités principales -->
+      <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <i class="bi bi-person-plus-fill feature-icon"></i>
+            <h3 class="feature-title">Gestion des clients</h3>
+            <p class="feature-description">
+              Ajoutez, modifiez et supprimez des clients en toute simplicité. <br> 
+              Chaque fiche client contient le nom, prénom, téléphone et historique complet des visites.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <i class="bi bi-calendar-check-fill feature-icon"></i>
+            <h3 class="feature-title">Suivi des visites</h3>
+            <p class="feature-description">
+              Enregistrez chaque visite avec la date, l'heure et le type (payée ou offerte). <br>
+              L'historique complet est conservé et consultable à tout moment.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <i class="bi bi-gift-fill feature-icon"></i>
+            <h3 class="feature-title">Programme de fidélité</h3>
+            <p class="feature-description">
+              Système automatique : 1 visite offerte pour 10 visites payées. <br>
+              Le compteur se réinitialise automatiquement après chaque récompense.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <i class="bi bi-percent feature-icon"></i>
+            <h3 class="feature-title">Promotions intelligentes</h3>
+            <p class="feature-description">
+              Détection automatique des clients éligibles aux promotions (5 visites, 9 visites). <br>
+              Notifications visuelles distinctives pour chaque niveau.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <i class="bi bi-search feature-icon"></i>
+            <h3 class="feature-title">Recherche avancée</h3>
+            <p class="feature-description">
+              Recherchez rapidement un client par nom ou prénom. <br>
+              Filtrage instantané avec mise en évidence des résultats.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <i class="bi bi-graph-up-arrow feature-icon"></i>
+            <h3 class="feature-title">Statistiques détaillées</h3>
+            <p class="feature-description">
+              Tableau de bord avec nombre total de clients, visites annuelles, 
+              visites payées, visites offertes et promotions en cours.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <i class="bi bi-cloud-download-fill feature-icon"></i>
+            <h3 class="feature-title">Export / Import</h3>
+            <p class="feature-description">
+              Sauvegardez toutes vos données en JSON et importez-les facilement. <br>
+              Sécurité et portabilité garanties.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <i class="bi bi-palette-fill feature-icon"></i>
+            <h3 class="feature-title">Design luxueux</h3>
+            <p class="feature-description">
+              Interface moderne avec effets glassmorphism, animations fluides, 
+              thème violet et or rose pour une expérience premium.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <i class="bi bi-phone-fill feature-icon"></i>
+            <h3 class="feature-title">100% Responsive</h3>
+            <p class="feature-description">
+              Fonctionne parfaitement sur ordinateur, tablette et smartphone. <br>
+              Interface adaptée à tous les écrans.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Liste détaillée des fonctionnalités -->
+      <div class="row">
+        <div class="col-lg-10 mx-auto">
+          <h3 class="text-center mb-4">Fonctionnalités détaillées</h3>
+          <ul class="feature-list">
+            <li>
+              <i class="bi bi-check-circle-fill"></i>
+              <span><strong>Ajouter un nouveau client :</strong> Formulaire simple avec validation des champs (nom, prénom, téléphone)</span>
+            </li>
+            <li>
+              <i class="bi bi-check-circle-fill"></i>
+              <span><strong>Enregistrer une visite :</strong> Bouton direct sur chaque carte client pour ajouter une visite instantanément</span>
+            </li>
+            <li>
+              <i class="bi bi-check-circle-fill"></i>
+              <span><strong>Voir l'historique :</strong> Consultation de toutes les visites passées avec dates et types</span>
+            </li>
+            <li>
+              <i class="bi bi-check-circle-fill"></i>
+              <span><strong>Modifier les informations :</strong> Édition rapide des données client (nom, prénom, téléphone)</span>
+            </li>
+            <li>
+              <i class="bi bi-check-circle-fill"></i>
+              <span><strong>Supprimer un client :</strong> Suppression avec confirmation pour éviter les erreurs</span>
+            </li>
+            <li>
+              <i class="bi bi-check-circle-fill"></i>
+              <span><strong>Calcul automatique de fidélité :</strong> Compteur de visites payées et indication de la prochaine offerte</span>
+            </li>
+            <li>
+              <i class="bi bi-check-circle-fill"></i>
+              <span><strong>Badges promotionnels :</strong> Affichage visuel des promotions actives (5/10, 9/10)</span>
+            </li>
+            <li>
+              <i class="bi bi-check-circle-fill"></i>
+              <span><strong>Recherche en temps réel :</strong> Filtre instantané sans rechargement de page</span>
+            </li>
+            <li>
+              <i class="bi bi-check-circle-fill"></i>
+              <span><strong>Sauvegarde automatique :</strong> Toutes les données sont sauvegardées dans le navigateur (LocalStorage)</span>
+            </li>
+            <li>
+              <i class="bi bi-check-circle-fill"></i>
+              <span><strong>Animation de fond :</strong> Pluie de ciseaux animés avec contrôle pause/lecture</span>
+            </li>
+            <li>
+              <i class="bi bi-check-circle-fill"></i>
+              <span><strong>Date et heure dynamiques :</strong> Affichage en temps réel dans l'en-tête</span>
+            </li>
+            <li>
+              <i class="bi bi-check-circle-fill"></i>
+              <span><strong>Effets visuels premium :</strong> Glassmorphism, parallax, particules lumineuses</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===============================================
+       SECTION 2 : COMMENT FONCTIONNE L'APPLICATION
+       =============================================== -->
+  <section id="fonctionnement" class="section">
+    <div class="container">
+      <h2 class="section-title">
+        <i class="bi bi-gear-fill"></i> Comment fonctionne l'application
+      </h2>
+
+      <!-- Timeline du flux de fonctionnement -->
+      <div class="timeline">
+        <!-- Étape 1 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <i class="bi bi-1-circle-fill"></i>
+          </div>
+          <div class="timeline-content">
+            <h4><span class="step-number">1</span> Chargement de l'application</h4>
+            <p>
+              Au démarrage, l'application vérifie si des données existent dans le <strong>LocalStorage</strong> 
+              du navigateur. <br> Si c'est le cas, elle charge automatiquement tous les clients et leur historique. <br>
+              Sinon, elle initialise un tableau vide prêt à recevoir les premières données.
+            </p>
+          </div>
+        </div>
+
+        <!-- Étape 2 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <i class="bi bi-2-circle-fill"></i>
+          </div>
+          <div class="timeline-content">
+            <h4><span class="step-number">2</span> Ajout d'un client</h4>
+            <p>
+              L'utilisateur remplit le formulaire (nom, prénom, téléphone) et clique sur <strong>"Ajouter"</strong>. <br>
+              Le système génère automatiquement un <strong>ID unique</strong>, initialise les compteurs de visites 
+              à 0, enregistre la date de création, puis sauvegarde le tout dans LocalStorage.
+            </p>
+          </div>
+        </div>
+
+        <!-- Étape 3 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <i class="bi bi-3-circle-fill"></i>
+          </div>
+          <div class="timeline-content">
+            <h4><span class="step-number">3</span> Enregistrement d'une visite</h4>
+            <p>
+              Quand le client se rend au salon, l'utilisateur clique sur <strong>"Enregistrer visite"</strong>. <br> 
+              Le système crée un objet visite avec date/heure actuelle, type "payée", puis l'ajoute à l'historique. <br>
+              Le compteur de visites payées est incrémenté et vérifie automatiquement si le client atteint 10 visites.
+            </p>
+          </div>
+        </div>
+
+        <!-- Étape 4 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <i class="bi bi-4-circle-fill"></i>
+          </div>
+          <div class="timeline-content">
+            <h4><span class="step-number">4</span> Gestion de la fidélité</h4>
+            <p>
+              À chaque visite, une fonction <code>checkPromotions()</code> vérifie le nombre de visites payées :
+              <br>• <strong>5 visites</strong> → Badge "Promo active 5/10" (violet)
+              <br>• <strong>9 visites</strong> → Badge "Promo active 9/10" (or rose)
+              <br>• <strong>10 visites</strong> → Récompense automatique : la 10ème visite passe en "offerte" 
+              et le compteur se réinitialise à 0.
+            </p>
+          </div>
+        </div>
+
+        <!-- Étape 5 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <i class="bi bi-5-circle-fill"></i>
+          </div>
+          <div class="timeline-content">
+            <h4><span class="step-number">5</span> Calcul des statistiques</h4>
+            <p>
+              L'application recalcule en temps réel :
+              <br>• <strong>Nombre total de clients</strong>
+              <br>• <strong>Visites de l'année en cours</strong> (filtrage par année)
+              <br>• <strong>Total de visites payées</strong>
+              <br>• <strong>Total de visites offertes</strong>
+              <br>• <strong>Nombre de promotions actives</strong> (clients à 5 ou 9 visites)
+            </p>
+          </div>
+        </div>
+
+        <!-- Étape 6 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <i class="bi bi-6-circle-fill"></i>
+          </div>
+          <div class="timeline-content">
+            <h4><span class="step-number">6</span> Recherche et filtrage</h4>
+            <p>
+              La fonction de recherche utilise <code>filter()</code> sur le tableau des clients. <br>
+              Elle compare la requête avec les noms et prénoms (insensible à la casse), puis réaffiche 
+              uniquement les clients correspondants. <br> Le filtrage est instantané sans rechargement de page.
+            </p>
+          </div>
+        </div>
+
+        <!-- Étape 7 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <i class="bi bi-7-circle-fill"></i>
+          </div>
+          <div class="timeline-content">
+            <h4><span class="step-number">7</span> Modification et suppression</h4>
+            <p>
+              Pour <strong>modifier</strong> : l'application pré-remplit le formulaire avec les données actuelles, 
+              l'utilisateur modifie et valide. <br> Le client est mis à jour dans le tableau et dans LocalStorage. <br>
+              <br>Pour <strong>supprimer</strong> : une confirmation JavaScript est demandée, puis le client 
+              est retiré du tableau et de LocalStorage.
+            </p>
+          </div>
+        </div>
+
+        <!-- Étape 8 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <i class="bi bi-8-circle-fill"></i>
+          </div>
+          <div class="timeline-content">
+            <h4><span class="step-number">8</span> Export / Import de données</h4>
+            <p>
+              <strong>Export :</strong> Génère un fichier JSON contenant tous les clients avec leur historique. <br> 
+              Le fichier est téléchargé avec la date du jour dans le nom.
+              <br><strong>Import :</strong> Lit un fichier JSON, valide sa structure, puis remplace les données 
+              actuelles après confirmation de l'utilisateur. <br> Parfait pour la sauvegarde et la migration.
+            </p>
+          </div>
+        </div>
+
+        <!-- Étape 9 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <i class="bi bi-9-circle-fill"></i>
+          </div>
+          <div class="timeline-content">
+            <h4><span class="step-number">9</span> Sauvegarde persistante</h4>
+            <p>
+              Chaque action (ajout, modification, suppression, visite) déclenche automatiquement 
+              <code>localStorage.setItem()</code> qui enregistre l'état complet du tableau clients 
+              en JSON. <br> Les données survivent à la fermeture du navigateur et sont rechargées au prochain démarrage.
+            </p>
+          </div>
+        </div>
+
+        <!-- Étape 10 -->
+        <div class="timeline-item">
+          <div class="timeline-icon">
+            <i class="bi bi-trophy-fill"></i>
+          </div>
+          <div class="timeline-content">
+            <h4><span class="step-number">10</span> Rafraîchissement de l'interface</h4>
+            <p>
+              À chaque modification de données, la fonction <code>renderAll()</code> est appelée. <br> 
+              Elle vide l'affichage actuel, reconstruit toutes les cartes clients avec leurs badges, 
+              recalcule les statistiques et met à jour le DOM. <br> L'interface reste toujours synchronisée 
+              avec les données en mémoire.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Architecture technique -->
+      <div class="row mt-5">
+        <div class="col-lg-10 mx-auto">
+          <div class="feature-card">
+            <h3 class="text-center mb-4">
+              <i class="bi bi-diagram-3-fill"></i> Architecture technique
+            </h3>
+            <div class="row">
+              <div class="col-md-6">
+                <h5><i class="bi bi-database-fill"></i> Gestion des données</h5>
+                <ul class="feature-list">
+                  <li><i class="bi bi-dot"></i> Tableau JavaScript principal : <code>clients[]</code></li>
+                  <li><i class="bi bi-dot"></i> Chaque client = objet avec : id, nom, prénom, téléphone, visites[], compteurs</li>
+                  <li><i class="bi bi-dot"></i> Chaque visite = objet avec : date, heure, type</li>
+                  <li><i class="bi bi-dot"></i> LocalStorage : clé <code>"clientsData"</code></li>
+                </ul>
+              </div>
+              <div class="col-md-6">
+                <h5><i class="bi bi-code-square"></i> Fonctions principales</h5>
+                <ul class="feature-list">
+                  <li><i class="bi bi-dot"></i> <code>addClient()</code> : Ajoute un nouveau client</li>
+                  <li><i class="bi bi-dot"></i> <code>addVisit()</code> : Enregistre une visite</li>
+                  <li><i class="bi bi-dot"></i> <code>checkPromotions()</code> : Vérifie les récompenses</li>
+                  <li><i class="bi bi-dot"></i> <code>renderAll()</code> : Met à jour l'interface</li>
+                  <li><i class="bi bi-dot"></i> <code>saveData()</code> : Sauvegarde dans LocalStorage</li>
+                  <li><i class="bi bi-dot"></i> <code>loadData()</code> : Charge depuis LocalStorage</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===============================================
+       SECTION 3 : TECHNOLOGIES UTILISÉES
+       =============================================== -->
+  <section id="technologies" class="section">
+    <div class="container">
+      <h2 class="section-title">
+        <i class="bi bi-stack"></i> Technologies utilisées
+      </h2>
+
+      <!-- Grille de technologies avec badges -->
+      <div class="row g-4 text-center mb-5">
+        <div class="col-md-4">
+          <div class="tech-badge">
+            <i class="bi bi-filetype-html tech-icon"></i>
+            <div>HTML5</div>
+          </div>
+          <p class="mt-3">Structure sémantique moderne avec balises appropriées</p>
+        </div>
+
+        <div class="col-md-4">
+          <div class="tech-badge">
+            <i class="bi bi-filetype-css tech-icon"></i>
+            <div>CSS3</div>
+          </div>
+          <p class="mt-3">Animations, transitions, gradients et effets glassmorphism</p>
+        </div>
+
+        <div class="col-md-4">
+          <div class="tech-badge">
+            <i class="bi bi-bootstrap tech-icon"></i>
+            <div>Bootstrap 5.3.0</div>
+          </div>
+          <p class="mt-3">Framework CSS pour grilles responsives et composants</p>
+        </div>
+
+        <div class="col-md-4">
+          <div class="tech-badge">
+            <i class="bi bi-filetype-js tech-icon"></i>
+            <div>JavaScript Vanilla</div>
+          </div>
+          <p class="mt-3">Logique applicative sans dépendances externes</p>
+        </div>
+
+        <div class="col-md-4">
+          <div class="tech-badge">
+            <i class="bi bi-hdd-fill tech-icon"></i>
+            <div>LocalStorage API</div>
+          </div>
+          <p class="mt-3">Persistance des données côté navigateur</p>
+        </div>
+
+        <div class="col-md-4">
+          <div class="tech-badge">
+            <i class="bi bi-filetype-json tech-icon"></i>
+            <div>JSON</div>
+          </div>
+          <p class="mt-3">Format de données pour sauvegarde et échange</p>
+        </div>
+      </div>
+
+      <!-- Accordéon détaillé des technologies -->
+      <div class="accordion accordion-custom" id="techAccordion">
+        <!-- HTML5 -->
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#html5">
+              <i class="bi bi-filetype-html me-3"></i> HTML5 - Structure et sémantique
+            </button>
+          </h2>
+          <div id="html5" class="accordion-collapse collapse" data-bs-parent="#techAccordion">
+            <div class="accordion-body">
+              <h5>Utilisation dans le projet :</h5>
+              <ul>
+                <li><strong>Doctype HTML5</strong> : <code>&lt;!DOCTYPE html&gt;</code> pour déclarer le standard moderne</li>
+                <li><strong>Meta tags</strong> : viewport pour le responsive, description, author, keywords pour le SEO</li>
+                <li><strong>Balises sémantiques</strong> : Bien que tout soit dans le body, la structure utilise des divs organisées logiquement</li>
+                <li><strong>Formulaires</strong> : Inputs avec types appropriés (text, tel) et attributs (required, placeholder)</li>
+                <li><strong>Boutons</strong> : Éléments button avec attributs onclick pour l'interactivité</li>
+              </ul>
+              <h5>Avantages :</h5>
+              <p>
+                HTML5 offre une base solide et standardisée, compatible avec tous les navigateurs modernes. <br> 
+                Les balises sémantiques améliorent l'accessibilité et le référencement.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CSS3 -->
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#css3">
+              <i class="bi bi-filetype-css me-3"></i> CSS3 - Design et animations
+            </button>
+          </h2>
+          <div id="css3" class="accordion-collapse collapse" data-bs-parent="#techAccordion">
+            <div class="accordion-body">
+              <h5>Techniques CSS avancées utilisées :</h5>
+              <ul>
+                <li><strong>Variables CSS (Custom Properties)</strong> : <code>:root</code> avec couleurs, espacements et durées</li>
+                <li><strong>Flexbox & Grid</strong> : Layouts modernes pour disposer les éléments</li>
+                <li><strong>Glassmorphism</strong> : <code>backdrop-filter: blur()</code> pour effets de verre dépoli</li>
+                <li><strong>Gradients</strong> : <code>linear-gradient()</code> et <code>radial-gradient()</code> pour couleurs riches</li>
+                <li><strong>Animations CSS</strong> : <code>@keyframes</code> pour drift, twinkle, sweep, float</li>
+                <li><strong>Transitions</strong> : Effets smooth sur hover et focus</li>
+                <li><strong>Pseudo-éléments</strong> : <code>::before</code> et <code>::after</code> pour effets de survol</li>
+                <li><strong>Box-shadow et text-shadow</strong> : Profondeur et relief</li>
+                <li><strong>Transform & translate3d</strong> : Animations performantes avec GPU</li>
+                <li><strong>Responsive design</strong> : Media queries pour adapter l'affichage</li>
+              </ul>
+              <h5>Particularités :</h5>
+              <p>
+                Le design utilise un thème luxueux avec des tons violet, or rose et or. <br> 
+                Les animations parallax créent une sensation de profondeur. <br>
+                Les cartes en verre et les paillettes donnent un aspect premium au salon.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bootstrap 5.3.0 -->
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#bootstrap">
+              <i class="bi bi-bootstrap me-3"></i> Bootstrap 5.3.0 - Framework CSS
+            </button>
+          </h2>
+          <div id="bootstrap" class="accordion-collapse collapse" data-bs-parent="#techAccordion">
+            <div class="accordion-body">
+              <h5>Composants Bootstrap utilisés :</h5>
+              <ul>
+                <li><strong>Grille responsive</strong> : <code>.container</code>, <code>.row</code>, <code>.col-*</code></li>
+                <li><strong>Classes utilitaires</strong> : Marges, padding, flex, alignement</li>
+                <li><strong>Boutons</strong> : Classes <code>.btn</code> personnalisées avec gradients</li>
+                <li><strong>Formulaires</strong> : Classes <code>.form-control</code>, <code>.form-input</code></li>
+                <li><strong>Cartes</strong> : Structure de base pour les fiches clients</li>
+                <li><strong>Responsive breakpoints</strong> : sm, md, lg, xl, xxl</li>
+              </ul>
+              <h5>Intégration :</h5>
+              <p>
+                Bootstrap est chargé via CDN (jsdelivr) pour des performances optimales. <br>
+                Les classes par défaut sont surchargées avec du CSS personnalisé pour respecter 
+                la charte graphique luxueuse du salon. <br> Le système de grille garantit que l'application 
+                s'adapte parfaitement à tous les écrans (mobile, tablette, desktop).
+              </p>
+              <h5>Version 5.3.0 :</h5>
+              <p>
+                Cette version apporte des améliorations de performance, de nouvelles classes utilitaires 
+                et un support amélioré pour le dark mode <br> (non utilisé ici mais disponible).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- JavaScript -->
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#javascript">
+              <i class="bi bi-filetype-js me-3"></i> JavaScript - Logique applicative
+            </button>
+          </h2>
+          <div id="javascript" class="accordion-collapse collapse" data-bs-parent="#techAccordion">
+            <div class="accordion-body">
+              <h5>Fonctionnalités JavaScript implémentées :</h5>
+              <ul>
+                <li><strong>Manipulation DOM</strong> : <code>document.getElementById()</code>, <code>querySelector()</code>, <code>createElement()</code></li>
+                <li><strong>Event listeners</strong> : <code>addEventListener()</code> sur boutons, formulaires, inputs</li>
+                <li><strong>Gestion d'état</strong> : Tableau JavaScript <code>clients[]</code> comme source unique de vérité</li>
+                <li><strong>Validation de formulaire</strong> : Vérification des champs avant ajout/modification</li>
+                <li><strong>Filtrage et recherche</strong> : <code>Array.filter()</code> avec expressions régulières</li>
+                <li><strong>Tri</strong> : <code>Array.sort()</code> pour organiser les clients</li>
+                <li><strong>Date et heure</strong> : <code>new Date()</code> pour timestamp et formatage</li>
+                <li><strong>Calculs statistiques</strong> : Reduce, map, filter pour agréger les données</li>
+                <li><strong>Animations JavaScript</strong> : Génération dynamique de particules (étoiles, ciseaux)</li>
+                <li><strong>Export/Import fichiers</strong> : <code>Blob</code>, <code>FileReader</code>, <code>URL.createObjectURL()</code></li>
+                <li><strong>Notifications</strong> : Système de notifications temporaires avec animations</li>
+              </ul>
+              <h5>Concepts avancés :</h5>
+              <ul>
+                <li><strong>Closures</strong> : Fonctions imbriquées pour encapsuler la logique</li>
+                <li><strong>Callback functions</strong> : Gestion asynchrone des événements</li>
+                <li><strong>Template literals</strong> : Chaînes de caractères avec interpolation</li>
+                <li><strong>Destructuring</strong> : Extraction propre des propriétés d'objets</li>
+                <li><strong>Arrow functions</strong> : Syntaxe moderne et concise</li>
+                <li><strong>Ternary operators</strong> : Conditions compactes</li>
+              </ul>
+              <h5>Pas de dépendances :</h5>
+              <p>
+                L'application utilise du <strong>JavaScript pur (Vanilla JS)</strong> sans frameworks 
+                (React, Vue, Angular). <br> Cela garantit des performances optimales, un bundle léger 
+                et une compatibilité maximale.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- LocalStorage API -->
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#localstorage">
+              <i class="bi bi-hdd-fill me-3"></i> LocalStorage API - Persistance des données
+            </button>
+          </h2>
+          <div id="localstorage" class="accordion-collapse collapse" data-bs-parent="#techAccordion">
+            <div class="accordion-body">
+              <h5>Fonctionnement de LocalStorage :</h5>
+              <ul>
+                <li><strong>Stockage clé-valeur</strong> : Données sauvegardées sous forme de paires clé/valeur</li>
+                <li><strong>Persistance</strong> : Les données survivent à la fermeture du navigateur</li>
+                <li><strong>Capacité</strong> : Environ 5-10 MB selon les navigateurs</li>
+                <li><strong>Synchrone</strong> : Opérations de lecture/écriture instantanées</li>
+                <li><strong>Scope</strong> : Données isolées par domaine (sécurité)</li>
+              </ul>
+              <h5>Utilisation dans le projet :</h5>
+              <ul>
+                <li><code>localStorage.setItem("clientsData", JSON.stringify(clients))</code> : Sauvegarde</li>
+                <li><code>localStorage.getItem("clientsData")</code> : Récupération</li>
+                <li><code>JSON.parse()</code> : Conversion string → objet JavaScript</li>
+                <li><code>JSON.stringify()</code> : Conversion objet → string</li>
+              </ul>
+              <h5>Avantages :</h5>
+              <p>
+                Aucune base de données externe nécessaire. <br> Les données restent sur l'appareil de l'utilisateur. <br> 
+                Fonctionnement hors ligne possible. <br> Rapidité d'accès aux données.
+              </p>
+              <h5>Limites :</h5>
+              <p>
+                Capacité limitée (suffisante pour des centaines de clients). <br> 
+                Pas de synchronisation multi-appareils (sauf si couplé avec une API). <br> 
+                Données visibles dans les outils développeur (pas de cryptage natif).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- JSON -->
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#json">
+              <i class="bi bi-filetype-json me-3"></i> JSON - Format de données
+            </button>
+          </h2>
+          <div id="json" class="accordion-collapse collapse" data-bs-parent="#techAccordion">
+            <div class="accordion-body">
+              <h5>JSON dans le projet :</h5>
+              <ul>
+                <li><strong>Sérialisation</strong> : Conversion objets JavaScript → chaîne JSON</li>
+                <li><strong>Désérialisation</strong> : Conversion chaîne JSON → objets JavaScript</li>
+                <li><strong>Export de données</strong> : Fichiers .json téléchargeables</li>
+                <li><strong>Import de données</strong> : Lecture et parsing de fichiers .json</li>
+                <li><strong>Communication</strong> : Format universel pour échanger des données</li>
+              </ul>
+              <h5>Structure JSON du projet :</h5>
+              <pre style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 10px; overflow-x: auto;">
+{
+  "version": "1.0",
+  "exportDate": "2024-12-09T10:30:00.000Z",
+  "clients": [
+    {
+      "id": 1,
+      "nom": "Dupont",
+      "prenom": "Marie",
+      "telephone": "0612345678",
+      "visitesPayees": 8,
+      "visitesOffertes": 0,
+      "dateCreation": "2024-01-15",
+      "historique": [
+        {
+          "date": "2024-01-15",
+          "heure": "14:30",
+          "type": "payée"
+        }
+      ]
+    }
+  ]
+}</pre>
+              <h5>Avantages de JSON :</h5>
+              <p>
+                Format léger et lisible. <br> Standard universel (tous les langages de programmation le supportent). <br> 
+                Facile à valider et déboguer. <br> Compatible avec les API REST.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Récapitulatif visuel -->
+      <div class="row mt-5">
+        <div class="col-lg-10 mx-auto">
+          <div class="feature-card">
+            <h3 class="text-center mb-4">
+              <i class="bi bi-diagram-2-fill"></i> Stack technologique complète
+            </h3>
+            <div class="text-center">
+              <div class="mb-3">
+                <span class="badge bg-danger me-2" style="font-size: 1.3rem;">HTML5</span>
+                <i class="bi bi-arrow-right"></i>
+                <span class="badge bg-primary mx-2" style="font-size: 1.3rem;">CSS3</span>
+                <i class="bi bi-arrow-right"></i>
+                <span class="badge bg-success mx-2" style="font-size: 1.3rem;">Bootstrap 5.3.0</span>
+                <i class="bi bi-arrow-right"></i>
+                <span class="badge bg-warning mx-2" style="font-size: 1.3rem;">JavaScript</span>
+                <i class="bi bi-arrow-right"></i>
+                <span class="badge bg-info ms-2" style="font-size: 1.3rem;">LocalStorage + JSON</span>
+              </div>
+              <p class="mt-4" style="font-size: 1.3rem;">
+                Cette stack moderne garantit <strong>performance</strong>, <strong>maintenabilité</strong> 
+                et <strong>expérience utilisateur optimale</strong> sans dépendances lourdes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===============================================
+       SECTION 4 : DÉTAILS SUPPLÉMENTAIRES
+       =============================================== -->
+  <section id="details" class="section">
+    <div class="container">
+      <h2 class="section-title">
+        <i class="bi bi-info-circle-fill"></i> Détails techniques supplémentaires
+      </h2>
+
+      <div class="row g-4">
+        <!-- Sécurité -->
+        <div class="col-md-6">
+          <div class="feature-card" style="font-size: 1.2rem;">
+            <h3><i class="bi bi-shield-check"></i> Sécurité</h3>
+            <ul class="feature-list">
+              <li><i class="bi bi-check2"></i> Validation des entrées utilisateur</li>
+              <li><i class="bi bi-check2"></i> Confirmation avant suppression</li>
+              <li><i class="bi bi-check2"></i> Validation du format JSON à l'import</li>
+              <li><i class="bi bi-check2"></i> Données stockées localement (pas de serveur externe)</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Performance -->
+        <div class="col-md-6">
+          <div class="feature-card" style="font-size: 1.2rem;">
+            <h3><i class="bi bi-speedometer2"></i> Performance</h3>
+            <ul class="feature-list">
+              <li><i class="bi bi-check2"></i> Chargement rapide (pas de requêtes serveur)</li>
+              <li><i class="bi bi-check2"></i> Animations GPU-accelerated (transform3d)</li>
+              <li><i class="bi bi-check2"></i> CDN Bootstrap pour mise en cache</li>
+              <li><i class="bi bi-check2"></i> Code optimisé et minifiable</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Accessibilité -->
+        <div class="col-md-6">
+          <div class="feature-card" style="font-size: 1.2rem;">
+            <h3><i class="bi bi-universal-access"></i> Accessibilité</h3>
+            <ul class="feature-list">
+              <li><i class="bi bi-check2"></i> Contrastes de couleurs respectés</li>
+              <li><i class="bi bi-check2"></i> Tailles de police adaptatives</li>
+              <li><i class="bi bi-check2"></i> Navigation au clavier possible</li>
+              <li><i class="bi bi-check2"></i> Messages clairs et notifications visuelles</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Évolutivité -->
+        <div class="col-md-6">
+          <div class="feature-card" style="font-size: 1.2rem;">
+            <h3><i class="bi bi-arrows-angle-expand"></i> Évolutivité</h3>
+            <ul class="feature-list">
+              <li><i class="bi bi-check2"></i> Code modulaire et bien commenté</li>
+              <li><i class="bi bi-check2"></i> Facile d'ajouter de nouveaux champs</li>
+              <li><i class="bi bi-check2"></i> Possibilité d'intégrer une API backend</li>
+              <li><i class="bi bi-check2"></i> Structure extensible pour nouvelles fonctionnalités</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Points forts de l'application -->
+      <div class="row mt-5">
+        <div class="col-lg-10 mx-auto">
+          <h3 class="text-center mb-4">
+            <i class="bi bi-star-fill"></i> Points Forts de l'Application
+          </h3>
+          <div class="row g-3">
+            <div class="col-md-4" style="font-size: 1.2rem;">
+              <div class="feature-card text-center">
+                <i class="bi bi-lightning-charge-fill feature-icon"></i>
+                <h5>Rapidité</h5>
+                <p>Temps de chargement instantané et interactions fluides</p>
+              </div>
+            </div>
+            <div class="col-md-4" style="font-size: 1.2rem;">
+              <div class="feature-card text-center">
+                <i class="bi bi-piggy-bank-fill feature-icon"></i>
+                <h5>Gratuit</h5>
+                <p>Aucun coût d'hébergement ou d'abonnement</p>
+              </div>
+            </div>
+            <div class="col-md-4" style="font-size: 1.2rem;">
+              <div class="feature-card text-center">
+                <i class="bi bi-wifi-off feature-icon"></i>
+                <h5>Hors ligne</h5>
+                <p>Fonctionne sans connexion internet</p>
+              </div>
+            </div>
+            <div class="col-md-4" style="font-size: 1.2rem;">
+              <div class="feature-card text-center">
+                <i class="bi bi-brush-fill feature-icon"></i>
+                <h5>Design Premium</h5>
+                <p>Interface luxueuse et moderne</p>
+              </div>
+            </div>
+            <div class="col-md-4" style="font-size: 1.2rem;">
+              <div class="feature-card text-center">
+                <i class="bi bi-phone-fill feature-icon"></i>
+                <h5>Multi-plateformes</h5>
+                <p>PC, tablette, smartphone compatibles</p>
+              </div>
+            </div>
+            <div class="col-md-4" style="font-size: 1.2rem;">
+              <div class="feature-card text-center">
+                <i class="bi bi-gear-fill feature-icon"></i>
+                <h5>Facile à utiliser</h5>
+                <p>Interface intuitive sans formation nécessaire</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cas d'usage -->
+      <div class="row mt-5">
+        <div class="col-lg-10 mx-auto">
+          <div class="feature-card">
+            <h3 class="text-center mb-4">
+              <i class="bi bi-bookmark-star-fill"></i> Cas d'usage recommandés
+            </h3>
+            <div class="row">
+              <div class="col-md-6" style="font-size: 1.2rem;">
+                <h5><i class="bi bi-check-circle-fill text-success"></i> Parfait pour :</h5>
+                <ul class="feature-list">
+                  <li><i class="bi bi-dot"></i> Salons de coiffure indépendants</li>
+                  <li><i class="bi bi-dot"></i> Barbershops et coiffeurs à domicile</li>
+                  <li><i class="bi bi-dot"></i> Centres de beauté et d'esthétique</li>
+                  <li><i class="bi bi-dot"></i> Spas et instituts</li>
+                  <li><i class="bi bi-dot"></i> Petits commerces avec programme de fidélité</li>
+                </ul>
+              </div>
+              <div class="col-md-6" style="font-size: 1.2rem;">
+                <h5><i class="bi bi-lightbulb-fill text-warning"></i> Évolutions possibles :</h5>
+                <ul class="feature-list">
+                  <li><i class="bi bi-dot"></i> Ajout de photos des coiffures</li>
+                  <li><i class="bi bi-dot"></i> Système de rendez-vous</li>
+                  <li><i class="bi bi-dot"></i> Notes et commentaires clients</li>
+                  <li><i class="bi bi-dot"></i> Statistiques avancées avec graphiques</li>
+                  <li><i class="bi bi-dot"></i> Synchronisation cloud multi-appareils</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===============================================
+       FOOTER
+       =============================================== -->
+  <footer>
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4 mb-4">
+          <h3 class="footer-logo">ND COLOR</h3>
+          <p>Application de gestion professionnelle pour salon de coiffure</p>
+        </div>
+        <div class="col-md-4 mb-4">
+          <h5 class="mb-3">Liens Rapides</h5>
+          <ul class="list-unstyled">
+            <li class="mb-2"><a href="#fonctionnalites" class="text-light text-decoration-none">Fonctionnalités</a></li>
+            <li class="mb-2"><a href="#fonctionnement" class="text-light text-decoration-none">Fonctionnement</a></li>
+            <li class="mb-2"><a href="#technologies" class="text-light text-decoration-none">Technologies</a></li>
+            <li class="mb-2"><a href="#details" class="text-light text-decoration-none">Détails</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4 mb-4">
+          <h5 class="mb-3">Technologies</h5>
+          <div>
+            <span class="badge bg-danger me-2 mb-2">HTML5</span>
+            <span class="badge bg-primary me-2 mb-2">CSS3</span>
+            <span class="badge bg-success me-2 mb-2">Bootstrap 5.3.0</span>
+            <span class="badge bg-warning me-2 mb-2">JavaScript</span>
+          </div>
+        </div>
+      </div>
+      <hr style="border-color: rgba(255,255,255,0.1);">
+      <div class="row">
+        <div class="col-12 text-center">
+          <p class="mb-0">&copy; 2025 ND COLOR - Développé avec <i class="bi bi-heart-fill text-danger"></i> par Jean-Claude Lugo - MODE 83</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  
+
+  <!-- Bootstrap 5.3.0 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- ========================================================
+       🚀 BOUTON RETOUR HAUT DE PAGE ÉPOUSTOUFLANT
+       ======================================================== -->
+  <button type="button" id="scrollTop" aria-label="Retour en haut de page" title="Remonter en haut">
+    <!-- Cercles d'effet de vague -->
+    <span class="scroll-ring scroll-ring-1"></span>
+    <span class="scroll-ring scroll-ring-2"></span>
+    <span class="scroll-ring scroll-ring-3"></span>
+    
+    <!-- Container principal de l'icône -->
+    <span class="scroll-icon-wrapper">
+      <!-- Icône flèche SVG animée -->
+      <svg class="scroll-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Flèche principale -->
+        <path class="arrow-path" d="M12 19V5M5 12l7-7 7 7"/>
+        <!-- Trait de vitesse 1 -->
+        <path class="speed-line speed-line-1" d="M12 14V10" opacity="0.6"/>
+        <!-- Trait de vitesse 2 -->
+        <path class="speed-line speed-line-2" d="M12 17V13" opacity="0.4"/>
+      </svg>
+    </span>
+    
+    <!-- Particules scintillantes -->
+    <span class="sparkle sparkle-1">✨</span>
+    <span class="sparkle sparkle-2">✨</span>
+    <span class="sparkle sparkle-3">✨</span>
+    
+    <!-- Texte d'indication (visible au hover sur desktop) -->
+    <span class="scroll-tooltip">Haut de page</span>
+  </button>
+
+  <!-- Script JavaScript personnalisé -->
+  <script>
+    // ===============================================
+    // GÉNÉRATION DE PARTICULES ANIMÉES
+    // ===============================================
+    (function() {
+      const particlesContainer = document.getElementById('particles-bg');
+      const particleCount = 50;
+
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        
+        // Taille aléatoire entre 2 et 6px
+        const size = Math.random() * 4 + 2;
+        particle.style.width = size + 'px';
+        particle.style.height = size + 'px';
+        
+        // Position horizontale aléatoire
+        particle.style.left = Math.random() * 100 + '%';
+        
+        // Durée d'animation aléatoire entre 15 et 30 secondes
+        particle.style.animationDuration = (Math.random() * 15 + 15) + 's';
+        
+        // Délai aléatoire pour échelonner les départs
+        particle.style.animationDelay = Math.random() * 15 + 's';
+        
+        particlesContainer.appendChild(particle);
+      }
+    })();
+
+    // ===============================================
+    // GESTION DE LA NAVBAR AU SCROLL
+    // ===============================================
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar-custom');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // ===============================================
+    // SMOOTH SCROLL POUR LES LIENS DE NAVIGATION
+    // ===============================================
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          const offsetTop = target.offsetTop - 80; // Décalage pour la navbar fixe
+          window.scrollTo({
+            top: offsetTop,
+            behavior: 'smooth'
+          });
+
+          // Mettre à jour les liens actifs
+          document.querySelectorAll('.nav-link').forEach(link => {
+            link.classList.remove('active');
+          });
+          this.classList.add('active');
+        }
+      });
+    });
+
+    // ===============================================
+    // ANIMATION DES COMPTEURS
+    // ===============================================
+    function animateCounter(element, target, duration = 2000) {
+      let current = 0;
+      const increment = target / (duration / 16); // 60 FPS
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+        element.textContent = Math.floor(current);
+      }, 16);
+    }
+
+    // Observer pour déclencher l'animation quand les compteurs sont visibles
+    const countersObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && entry.target.textContent === '0') {
+          const target = parseInt(entry.target.getAttribute('data-target'));
+          animateCounter(entry.target, target);
+          countersObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.counter').forEach(counter => {
+      countersObserver.observe(counter);
+    });
+
+    // ===============================================
+    // ANIMATION DES CARTES AU SCROLL
+    // ===============================================
+    const cardsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '0';
+          entry.target.style.transform = 'translateY(50px)';
+          setTimeout(() => {
+            entry.target.style.transition = 'all 0.6s ease-out';
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }, 100);
+          cardsObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.feature-card').forEach(card => {
+      cardsObserver.observe(card);
+    });
+
+    // ===============================================
+    // ANIMATION DES ÉLÉMENTS DE TIMELINE
+    // ===============================================
+    const timelineObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '0';
+          entry.target.style.transform = 'translateX(-50px)';
+          setTimeout(() => {
+            entry.target.style.transition = 'all 0.8s ease-out';
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateX(0)';
+          }, 100);
+          timelineObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll('.timeline-content').forEach(item => {
+      timelineObserver.observe(item);
+    });
+
+    // ===============================================
+    // GESTION DES LIENS ACTIFS DANS LA NAVBAR AU SCROLL
+    // ===============================================
+    const sections = document.querySelectorAll('section[id]');
+    
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.clientHeight;
+        if (window.pageYOffset >= sectionTop - 100) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+          link.classList.add('active');
+        }
+      });
+    });
+
+    // ===============================================
+    // EFFET DE TYPING POUR LE TITRE (OPTIONNEL)
+    // ===============================================
+    // Décommenter pour activer l'effet de machine à écrire sur le titre
+    /*
+    const heroTitle = document.querySelector('.hero-title');
+    const titleText = heroTitle.textContent;
+    heroTitle.textContent = '';
+    let i = 0;
+    function typeWriter() {
+      if (i < titleText.length) {
+        heroTitle.textContent += titleText.charAt(i);
+        i++;
+        setTimeout(typeWriter, 100);
+      }
+    }
+    setTimeout(typeWriter, 500);
+    */
+
+    // ===============================================
+    // CONSOLE LOG STYLISÉ POUR LES DÉVELOPPEURS
+    // ===============================================
+    console.log('%c🎨 ND COLOR Application Documentation', 'font-size: 20px; font-weight: bold; color: #667eea;');
+    console.log('%c📚 Technologies: HTML5, CSS3, Bootstrap 5.3.0, JavaScript', 'font-size: 14px; color: #764ba2;');
+    console.log('%c💻 Développé par Jean-Claude Lugo - MODE 83', 'font-size: 14px; color: #4facfe;');
+    
+    // ========================================================
+    // 🚀 BOUTON RETOUR HAUT DE PAGE - EFFET ASCENSEUR LUXUEUX
+    // ========================================================
+    
+    // Sélection des éléments du bouton
+    const scrollBtn = document.getElementById('scrollTop');
+    const scrollArrow = scrollBtn ? scrollBtn.querySelector('.scroll-arrow') : null;
+    const scrollRings = scrollBtn ? scrollBtn.querySelectorAll('.scroll-ring') : [];
+    
+    if (scrollBtn) {
+      // Variable pour suivre l'état d'animation
+      let isScrolling = false;
+      
+      console.log('%c🚀 Bouton de retour en haut : TOUJOURS VISIBLE', 'font-size: 14px; color: #00f2fe; font-weight: bold; background: rgba(0, 242, 254, 0.1); padding: 5px 10px; border-radius: 5px;');
+      
+      // ===== ANIMATION ASCENSEUR ULTRA-FLUIDE =====
+      // Gère le clic sur le bouton avec animation personnalisée
+      scrollBtn.addEventListener('click', function() {
+        // Empêcher les clics multiples pendant l'animation
+        if (isScrolling) return;
+        isScrolling = true;
+        
+        // Position de départ
+        const startPosition = window.pageYOffset;
+        const startTime = performance.now();
+        
+        // Durée adaptative selon la distance (800ms minimum, 2500ms maximum)
+        const duration = Math.min(2500, Math.max(800, startPosition / 1.5));
+        
+        // ===== EFFET VISUEL DE LANCEMENT =====
+        scrollBtn.style.transform = 'scale(0.9) rotate(360deg)';
+        setTimeout(() => {
+          scrollBtn.style.transform = '';
+        }, 300);
+        
+        // Activer l'animation des anneaux
+        scrollRings.forEach((ring, index) => {
+          setTimeout(() => {
+            ring.style.opacity = '1';
+            ring.style.transform = 'scale(2)';
+            setTimeout(() => {
+              ring.style.opacity = '0';
+              ring.style.transform = 'scale(1)';
+            }, 400);
+          }, index * 100);
+        });
+        
+        // ===== FONCTION D'EASING PERSONNALISÉE =====
+        function easeInOutCubic(t) {
+          return t < 0.5
+            ? 4 * t * t * t
+            : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+        
+        // ===== ANIMATION FRAME PAR FRAME =====
+        function animateScroll(currentTime) {
+          const elapsed = currentTime - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          
+          // Appliquer l'easing
+          const easeProgress = easeInOutCubic(progress);
+          
+          // Calculer la position actuelle
+          const currentPosition = startPosition * (1 - easeProgress);
+          
+          // Appliquer le scroll
+          window.scrollTo(0, currentPosition);
+          
+          // Effets visuels pendant l'ascension
+          if (scrollArrow) {
+            const rotationAngle = progress * 720; // 2 tours complets
+            scrollArrow.style.transform = `rotate(${rotationAngle}deg) scale(${1 + progress * 0.2})`;
+          }
+          
+          // Modifier la couleur du bouton
+          const hue = 240 + (progress * 60);
+          scrollBtn.style.filter = `hue-rotate(${hue - 240}deg) brightness(${1 + progress * 0.3})`;
+          
+          // Continuer l'animation
+          if (progress < 0.98) {
+            requestAnimationFrame(animateScroll);
+          } else {
+            // Finalisation
+            window.scrollTo(0, 0);
+            
+            // Réinitialiser les styles
+            scrollBtn.style.filter = '';
+            if (scrollArrow) {
+              scrollArrow.style.transform = '';
+            }
+            
+            // Effet de succès
+            scrollBtn.style.transform = 'scale(1.3) rotate(-10deg)';
+            scrollBtn.style.boxShadow = '0 0 50px rgba(79, 172, 254, 0.8), 0 0 100px rgba(0, 242, 254, 0.6)';
+            
+            const sparkles = scrollBtn.querySelectorAll('.sparkle');
+            sparkles.forEach((sparkle, index) => {
+              sparkle.style.animation = 'none';
+              setTimeout(() => {
+                sparkle.style.opacity = '1';
+                sparkle.style.transform = `translate(${Math.cos(index * 120) * 30}px, ${Math.sin(index * 120) * 30}px) scale(1.5)`;
+              }, 10);
+              
+              setTimeout(() => {
+                sparkle.style.opacity = '0';
+                sparkle.style.transform = '';
+                sparkle.style.animation = '';
+              }, 500);
+            });
+            
+            // Retour à la normale
+            setTimeout(() => {
+              scrollBtn.style.transform = '';
+              scrollBtn.style.boxShadow = '';
+              isScrolling = false;
+            }, 400);
+          }
+        }
+        
+        // Démarrer l'animation
+        requestAnimationFrame(animateScroll);
+      });
+      
+      // ===== EFFET MAGNÉTIQUE AU SURVOL (DESKTOP) =====
+      if (window.innerWidth > 768) {
+        scrollBtn.addEventListener('mousemove', (e) => {
+          const rect = scrollBtn.getBoundingClientRect();
+          const x = e.clientX - rect.left - rect.width / 2;
+          const y = e.clientY - rect.top - rect.height / 2;
+          
+          const moveX = x * 0.15;
+          const moveY = y * 0.15;
+          
+          scrollBtn.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.05)`;
+        });
+        
+        scrollBtn.addEventListener('mouseleave', () => {
+          scrollBtn.style.transform = '';
+        });
+      }
+      
+      // ===== ACCESSIBILITÉ CLAVIER =====
+      scrollBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          scrollBtn.click();
+        }
+      });
+    }
+  </script>
+  
+</body>
+</html>
